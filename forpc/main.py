@@ -40,6 +40,6 @@ def main(page: ft.Page):
 
     page.on_route_change = route_change
     
-    main_senario(page)
+    page.go("/login")
 
 ft.app(target=main,web_renderer="html")

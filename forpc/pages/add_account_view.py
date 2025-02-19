@@ -1,10 +1,16 @@
 import flet as ft
-import utils.shared as shared
-from storage.config import themes, theme, font_size ,write_json,read_json
-from utils.BusinessLogic import convert_data_format, save_data,convert_path,read_data,DataPreparationTuple
-from utils.Encryption import encrypt,decrypt,simple_hash_256
 import threading
 import os
+
+import utils.shared as shared
+from storage.config import themes, theme, font_size ,write_json,read_json
+from utils.BusinessLogic import (DataPreparationTuple,
+                                 convert_data_format,
+                                 save_data,
+                                 minimize_app,
+                                 convert_path,
+                                 read_data)
+from utils.Encryption import encrypt,decrypt,simple_hash_256
 
 theme_app = themes[theme]
 
@@ -215,7 +221,7 @@ def colm2_container1_colm(page):
         return ft.Column(
             controls=[
                 ft.Container(
-                    content=ft.Text(f"إضافة حساب {shared.name_account}", size=font_size["title"], weight=ft.FontWeight.BOLD, rtl=True),
+                    content=ft.Text(f"إنشاء خانة {shared.name_account}", size=font_size["title"], weight=ft.FontWeight.BOLD, rtl=True),
                     alignment=ft.alignment.center,
                     padding=ft.padding.symmetric(vertical=15),
                 ),
@@ -247,6 +253,11 @@ def colm2_container1_colm(page):
             spacing=20
         )
 
+def end_window(page):
+    page.window.minimized = True
+    page.window.skip_task_bar = True
+    page.window.destroy()
+
 def create_icon_button(icon, tooltip, click): 
     btn = ft.IconButton(
         icon=icon,
@@ -274,6 +285,7 @@ def create_icon_button(icon, tooltip, click):
     return container
 
 def add_account_view(page):  
+    
     def show_banner():
         banner.open = True
         page.update()
@@ -288,6 +300,7 @@ def add_account_view(page):
             actions=[ft.TextButton("", disabled=True)], 
             force_actions_below=True,
     )
+    
     page.overlay.clear()
     if banner not in page.overlay:
         page.overlay.append(banner)
@@ -296,7 +309,9 @@ def add_account_view(page):
         create_icon_button(ft.Icons.HOME, "الصفحة الرئيسية", lambda _: page.go("/")),
         create_icon_button(ft.Icons.ADD_CIRCLE, "صفحة الإنشاء", lambda _: None),
         create_icon_button(ft.Icons.SETTINGS, "الإعدادات", lambda _: page.go("/settings")),
-        create_icon_button(ft.Icons.LOGOUT, "تسجيل الخروج", lambda _: page.go("/login")),
+        create_icon_button(ft.Icons.REMOVE,"إخفاء" ,lambda _:minimize_app(_,page)),
+        create_icon_button(ft.Icons.LOGOUT, "تسجيل الخروج", lambda _: end_window(page)),
+        
     ]
     
     colm1_container1 = ft.Container(

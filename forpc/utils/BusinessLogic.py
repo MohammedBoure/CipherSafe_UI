@@ -1,5 +1,24 @@
 import os
 
+#for heden app
+def minimize_app(e,page):
+    page.window.minimized = True 
+    page.window.skip_task_bar = True
+    page.update()
+
+def restore_app(page):
+    page.window.maximized = True
+    page.window.skip_task_bar = False
+    page.update()
+
+def exit_program(icon,page):
+    icon.stop()
+    page.window.minimized = True
+    page.window.skip_task_bar = True
+    page.window.destroy()
+
+#end---------------
+
 def DataPreparationTuple(adress,status = False):
     """
     Parses a file containing account credentials grouped under platform names 

@@ -1,7 +1,19 @@
 import flet as ft
-from utils.BusinessLogic import DataPreparationTuple, get_best_match, convert_data_format, save_data
+from pystray import Icon, MenuItem, Menu
+from PIL import Image
+import threading
+
 from storage.config import themes, theme, font_size
 import utils.shared as shared
+from utils.BusinessLogic import (DataPreparationTuple,
+                                 get_best_match,
+                                 convert_data_format,
+                                 save_data,
+                                 restore_app,
+                                 exit_program,
+                                 minimize_app)
+
+
 
 shared.tlist = DataPreparationTuple("storage/data/data")
 theme_app = themes[theme]
@@ -32,7 +44,26 @@ def create_icon_button(icon, tooltip, click):
     )
     return container
     
+def end_window(page):
+    page.window.minimized = True
+    page.window.skip_task_bar = True
+    page.window.destroy()
+    
 def home_view(page):
+    if shared.tray_icon is None: 
+        image = Image.open("icon.png")
+        
+        shared.tray_icon = Icon("TestIcon", image, menu=Menu(
+            MenuItem("إظهار التطبيق", lambda _: restore_app(page)),
+            MenuItem("خروج", lambda _: exit_program(shared.tray_icon, page))
+        ))
+        
+        def run_tray():
+            shared.tray_icon.run()
+        
+        tray_thread = threading.Thread(target=run_tray, daemon=True)
+        tray_thread.start()                  
+        
     def on_text_change(e):
         try:
             query = e.control.value.lower()
@@ -68,7 +99,9 @@ def home_view(page):
         create_icon_button(ft.Icons.HOME, "الصفحة الرئيسية",lambda _:None),
         create_icon_button(ft.Icons.ADD_CIRCLE, "صفحة الإنشاء",lambda _:page.go("/add_account")),
         create_icon_button(ft.Icons.SETTINGS, "الإعدادات",lambda _:page.go("/settings")),
-        create_icon_button(ft.Icons.LOGOUT, "تسجيل الخروج",lambda _:page.go("/login")),
+        create_icon_button(ft.Icons.REMOVE,"إخفاء" ,lambda _:minimize_app(_,page)),
+        create_icon_button(ft.Icons.LOGOUT, "تسجيل الخروج",lambda _:end_window(page)),
+        
     ]
 
     colm2_container1 = ft.Container(

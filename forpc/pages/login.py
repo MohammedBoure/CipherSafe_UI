@@ -1,6 +1,7 @@
 import flet as ft
 from pages.home import theme_app
 from utils.Encryption import simple_hash_256
+import os
 
 def login_view(page):
     top_image = ft.Image(src="assets/1.gif",
@@ -42,10 +43,17 @@ def login_view(page):
 
     def on_submit(e):
         password = key_field.value
-        if password:
+        if password and os.path.exists("storage/key"):
+            with open("storage/key",'rb') as file:
+                key = file.read()
+                
+            if simple_hash_256(password) == key:
+                page.go("/")
+        elif password and not os.path.exists("storage/key"): 
             with open("storage/key", "wb") as file:
                 file.write(simple_hash_256(password))
-        page.go("/")
+            page.go("/")
+                    
 
     submit = ft.ElevatedButton(
         "Enter",
@@ -60,7 +68,11 @@ def login_view(page):
         )
     )
     
-    text = ft.Text("هدا الكود هو المسؤول عن عمليات التشفير\nيفضل وضعه بعناية",size=12,color="red",rtl=True)
+    
+    if os.path.exists("storage/key"):
+        text = ft.Text("أدخل رمز المرور",size=12,color="red",rtl=True)
+    else:
+        text = ft.Text("هدا الكود هو المسؤول عن عمليات التشفير\nيفضل وضعه بعناية",size=12,color="red",rtl=True)
 
     login_container = ft.Container(
         content=ft.Column(
